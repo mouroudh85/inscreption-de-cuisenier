@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Commander - MiamLocal</title>
+    <meta name="description" content="Découvrez les plats maison préparés par nos cuisiniers locaux de Marseille. Commandez maintenant !">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'green-organic': '#4CAF50',
+                        'orange-vibrant': '#FF9800',
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'sans-serif'],
+                        'display': ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Poppins', sans-serif;
+        }
+        .filter-btn.active {
+            background-color: #4CAF50;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    
+    <!-- Barre de Navigation -->
+    <header class="bg-white shadow-md fixed w-full top-0 z-50">
+        <nav class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <a href="index.html" class="text-2xl md:text-3xl font-bold text-green-organic">
+                        <i class="fas fa-utensils mr-2"></i>MiamLocal
+                    </a>
+                </div>
+                
+                <!-- Menu Desktop -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="text-gray-700 hover:text-green-organic transition-colors font-medium">Accueil</a>
+                    <a href="commander.html" class="text-green-organic font-semibold">Commander</a>
+                    <a href="inscription-cuisinier.html" class="text-gray-700 hover:text-green-organic transition-colors font-medium">Devenir Cuisinier</a>
+                    <a href="#panier" class="relative text-gray-700 hover:text-orange-vibrant transition-colors">
+                        <i class="fas fa-shopping-cart text-2xl"></i>
+                        <span id="cart-count" class="hidden absolute -top-2 -right-2 bg-orange-vibrant text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold">0</span>
+                    </a>
+                </div>
+                
+                <!-- Menu Hamburger Mobile -->
+                <button id="mobile-menu-btn" class="md:hidden text-gray-700 focus:outline-none">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+            </div>
+            
+            <!-- Menu Mobile -->
+            <div id="mobile-menu" class="hidden md:hidden mt-4 pb-4">
+                <div class="flex flex-col space-y-4">
+                    <a href="index.html" class="text-gray-700 hover:text-green-organic transition-colors font-medium">Accueil</a>
+                    <a href="commander.html" class="text-green-organic font-semibold">Commander</a>
+                    <a href="inscription-cuisinier.html" class="text-gray-700 hover:text-green-organic transition-colors font-medium">Devenir Cuisinier</a>
+                    <a href="#panier" class="text-gray-700 hover:text-orange-vibrant transition-colors flex items-center">
+                        <i class="fas fa-shopping-cart mr-2"></i>
+                        Panier (<span id="cart-count-mobile">0</span>)
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+    
+    <!-- Hero Section -->
+    <section class="pt-24 md:pt-32 pb-8 bg-gradient-to-br from-green-50 to-orange-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center max-w-3xl mx-auto">
+                <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+                    Découvrez nos <span class="text-green-organic">Plats Maison</span>
+                </h1>
+                <p class="text-lg text-gray-600 mb-6">
+                    Des repas frais, bio et locaux préparés avec amour par nos cuisiniers de quartier
+                </p>
+                
+                <!-- Barre de recherche -->
+                <div class="max-w-2xl mx-auto">
+                    <div class="relative">
+                        <input type="text" id="search-input" 
+                               placeholder="Rechercher un plat, un cuisinier, un type de cuisine..."
+                               class="w-full px-6 py-4 pr-12 rounded-full border-2 border-gray-200 focus:border-green-organic focus:outline-none shadow-lg">
+                        <button class="absolute right-2 top-1/2 transform -translate-y-1/2 bg-green-organic text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-green-600 transition-colors">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Filtres -->
+    <section class="py-8 bg-white border-b sticky top-[72px] z-40">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-wrap gap-3 justify-center">
+                <button class="filter-btn active px-6 py-2 rounded-full bg-gray-100 hover:bg-green-organic hover:text-white transition-colors font-medium" data-filter="tous">
+                    <i class="fas fa-star mr-2"></i>Tous
+                </button>
+                <button class="filter-btn px-6 py-2 rounded-full bg-gray-100 hover:bg-green-organic hover:text-white transition-colors font-medium" data-filter="francaise">
+                    <i class="fas fa-croissant mr-2"></i>Française
+                </button>
+                <button class="filter-btn px-6 py-2 rounded-full bg-gray-100 hover:bg-green-organic hover:text-white transition-colors font-medium" data-filter="italienne">
+                    <i class="fas fa-pizza-slice mr-2"></i>Italienne
+                </button>
+                <button class="filter-btn px-6 py-2 rounded-full bg-gray-100 hover:bg-green-organic hover:text-white transition-colors font-medium" data-filter="asiatique">
+                    <i class="fas fa-bowl-rice mr-2"></i>Asiatique
+                </button>
+                <button class="filter-btn px-6 py-2 rounded-full bg-gray-100 hover:bg-green-organic hover:text-white transition-colors font-medium" data-filter="maghrebine">
+                    <i class="fas fa-pepper-hot mr-2"></i>Maghrébine
+                </button>
+                <button class="filter-btn px-6 py-2 rounded-full bg-gray-100 hover:bg-green-organic hover:text-white transition-colors font-medium" data-filter="vegetarien">
+                    <i class="fas fa-leaf mr-2"></i>Végétarien
+                </button>
+                <button class="filter-btn px-6 py-2 rounded-full bg-gray-100 hover:bg-green-organic hover:text-white transition-colors font-medium" data-filter="patisserie">
+                    <i class="fas fa-cake mr-2"></i>Pâtisserie
+                </button>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Liste des Plats -->
+    <section class="py-12">
+        <div class="container mx-auto px-4">
+            <div id="plats-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Les plats seront générés dynamiquement par JavaScript -->
+            </div>
+            
+            <!-- Message vide -->
+            <div id="no-results" class="hidden text-center py-16">
+                <i class="fas fa-search text-gray-300 text-6xl mb-4"></i>
+                <p class="text-xl text-gray-500">Aucun plat trouvé</p>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Panier Modal -->
+    <div id="cart-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+            <!-- Header -->
+            <div class="p-6 border-b flex items-center justify-between">
+                <h2 class="text-2xl font-bold flex items-center">
+                    <i class="fas fa-shopping-cart text-orange-vibrant mr-3"></i>
+                    Mon Panier
+                </h2>
+                <button id="close-cart" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            
+            <!-- Contenu Panier -->
+            <div class="flex-1 overflow-y-auto p-6">
+                <div id="cart-items" class="space-y-4">
+                    <!-- Items seront ajoutés dynamiquement -->
+                </div>
+                
+                <div id="empty-cart" class="text-center py-12">
+                    <i class="fas fa-shopping-basket text-gray-300 text-6xl mb-4"></i>
+                    <p class="text-xl text-gray-500">Votre panier est vide</p>
+                </div>
+            </div>
+            
+            <!-- Footer avec Total -->
+            <div class="p-6 border-t bg-gray-50">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-xl font-bold">Total</span>
+                    <span id="cart-total" class="text-2xl font-bold text-green-organic">0,00 €</span>
+                </div>
+                <button id="checkout-btn" class="w-full bg-green-organic text-white py-4 rounded-full font-bold text-lg hover:bg-green-600 transition-colors shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i class="fas fa-credit-card mr-2"></i>Passer la commande
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12 mt-16">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+                <div>
+                    <a href="index.html" class="text-3xl font-bold text-green-organic mb-4 inline-block">
+                        <i class="fas fa-utensils mr-2"></i>MiamLocal
+                    </a>
+                    <p class="text-gray-400">
+                        La plateforme qui connecte les gourmets marseillais aux meilleurs chefs de quartier.
+                    </p>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Liens Rapides</h3>
+                    <ul class="space-y-2">
+                        <li><a href="index.html" class="text-gray-400 hover:text-white">Accueil</a></li>
+                        <li><a href="commander.html" class="text-gray-400 hover:text-white">Commander</a></li>
+                        <li><a href="inscription-cuisinier.html" class="text-gray-400 hover:text-white">Devenir Cuisinier</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Contact</h3>
+                    <p class="text-gray-400 mb-2">
+                        <i class="fas fa-envelope mr-2"></i>contact@miamlocal.fr
+                    </p>
+                    <div class="flex space-x-4 mt-4">
+                        <a href="#" class="bg-gray-800 hover:bg-green-organic w-10 h-10 rounded-full flex items-center justify-center transition-colors">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="bg-gray-800 hover:bg-orange-vibrant w-10 h-10 rounded-full flex items-center justify-center transition-colors">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 pt-8 text-center text-gray-400">
+                <p>&copy; 2025 MiamLocal. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- JavaScript -->
+    <script>
+        // Données des plats (simulation - en production, vient du backend)
+        const platsData = [
+            {
+                id: 1,
+                nom: "Couscous Royal Maison",
+                cuisinier: "Fatima B.",
+                categorie: "maghrebine",
+                prix: 15.50,
+                description: "Couscous traditionnel avec merguez, poulet et légumes de saison. Fait maison avec amour.",
+                image: "🥘",
+                note: 4.8,
+                avis: 47,
+                bio: true,
+                arrondissement: "13003"
+            },
+            {
+                id: 2,
+                nom: "Lasagnes Bolognaise",
+                cuisinier: "Mario R.",
+                categorie: "italienne",
+                prix: 12.00,
+                description: "Lasagnes maison avec sauce bolognaise traditionnelle et parmesan.",
+                image: "🍝",
+                note: 4.9,
+                avis: 63,
+                bio: true,
+                arrondissement: "13006"
+            },
+            {
+                id: 3,
+                nom: "Tajine de Poulet aux Olives",
+                cuisinier: "Leila M.",
+                categorie: "maghrebine",
+                prix: 13.50,
+                description: "Tajine mijoté aux citrons confits et olives vertes. Un régal !",
+                image: "🍲",
+                note: 4.7,
+                avis: 38,
+                bio: true,
+                arrondissement: "13001"
+            },
+            {
+                id: 4,
+                nom: "Bo Bun Végétarien",
+                cuisinier: "Linh N.",
+                categorie: "asiatique",
+                prix: 11.00,
+                description: "Bo bun frais avec tofu mariné, légumes croquants et sauce maison.",
+                image: "🥗",
+                note: 4.6,
+                avis: 29,
+                bio: true,
+                arrondissement: "13005",
+                vegetarien: true
+            },
+            {
+                id: 5,
+                nom: "Blanquette de Veau",
+                cuisinier: "Sophie D.",
+                categorie: "francaise",
+                prix: 14.50,
+                description: "Blanquette de veau traditionnelle, tendre et crémeuse.",
+                image: "🍽️",
+                note: 4.8,
+                avis: 51,
+                bio: false,
+                arrondissement: "13008"
+            },
+            {
+                id: 6,
+                nom: "Pad Thaï aux Crevettes",
+                cuisinier: "Mai T.",
+                categorie: "asiatique",
+                prix: 12.50,
+                description: "Nouilles de riz sautées aux crevettes, cacahuètes et citron vert.",
+                image: "🍜",
+                note: 4.9,
+                avis: 72,
+                bio: true,
+                arrondissement: "13011"
+            },
+            {
+                id: 7,
+                nom: "Tiramisu Maison",
+                cuisinier: "Giulia F.",
+                categorie: "patisserie",
+                prix: 6.50,
+                description: "Tiramisu traditionnel au mascarpone et café. Une tuerie !",
+                image: "🍰",
+                note: 5.0,
+                avis: 94,
+                bio: false,
+                arrondissement: "13007"
+            },
+            {
+                id: 8,
+                nom: "Buddha Bowl Complet",
+                cuisinier: "Emma L.",
+                categorie: "vegetarien",
+                prix: 11.50,
+                description: "Bowl équilibré avec quinoa, légumes rôtis, houmous et graines.",
+                image: "🥙",
+                note: 4.7,
+                avis: 41,
+                bio: true,
+                arrondissement: "13012",
+                vegetarien: true
+            },
+            {
+                id: 9,
+                nom: "Paella Valenciana",
+                cuisinier: "Carlos G.",
+                categorie: "francaise",
+                prix: 16.00,
+                description: "Paella authentique aux fruits de mer et safran.",
+                image: "🥘",
+                note: 4.8,
+                avis: 56,
+                bio: false,
+                arrondissement: "13002"
+            },
+            {
+                id: 10,
+                nom: "Fondant au Chocolat",
+                cuisinier: "Charlotte B.",
+                categorie: "patisserie",
+                prix: 5.50,
+                description: "Fondant au chocolat coulant, servi tiède. Un délice !",
+                image: "🍫",
+                note: 4.9,
+                avis: 88,
+                bio: true,
+                arrondissement: "13004"
+            },
+            {
+                id: 11,
+                nom: "Curry de Légumes",
+                cuisinier: "Priya S.",
+                categorie: "vegetarien",
+                prix: 10.50,
+                description: "Curry de légumes épicé avec riz basmati parfumé.",
+                image: "🍛",
+                note: 4.6,
+                avis: 33,
+                bio: true,
+                arrondissement: "13009",
+                vegetarien: true
+            },
+            {
+                id: 12,
+                nom: "Risotto aux Champignons",
+                cuisinier: "Lorenzo M.",
+                categorie: "italienne",
+                prix: 13.00,
+                description: "Risotto crémeux aux cèpes et parmesan vieilli.",
+                image: "🍚",
+                note: 4.8,
+                avis: 45,
+                bio: true,
+                arrondissement: "13013"
+            }
+        ];
+
+        // État du panier
+        let cart = [];
+
+        // Fonction pour afficher les plats
+        function displayPlats(plats) {
+            const container = document.getElementById('plats-container');
+            const noResults = document.getElementById('no-results');
+            
+            if (plats.length === 0) {
+                container.innerHTML = '';
+                noResults.classList.remove('hidden');
+                return;
+            }
+            
+            noResults.classList.add('hidden');
+            container.innerHTML = plats.map(plat => `
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-all transform hover:-translate-y-1 plat-card" data-categorie="${plat.categorie}">
+                    <!-- Image emoji -->
+                    <div class="bg-gradient-to-br from-green-100 to-orange-100 h-48 flex items-center justify-center text-8xl">
+                        ${plat.image}
+                    </div>
+                    
+                    <!-- Contenu -->
+                    <div class="p-6">
+                        <!-- Header -->
+                        <div class="flex items-start justify-between mb-3">
+                            <div class="flex-1">
+                                <h3 class="text-xl font-bold text-gray-900 mb-1">${plat.nom}</h3>
+                                <p class="text-sm text-gray-500 flex items-center">
+                                    <i class="fas fa-user-chef mr-1"></i>${plat.cuisinier}
+                                    <span class="ml-2 text-orange-vibrant">${plat.arrondissement}</span>
+                                </p>
+                            </div>
+                            ${plat.bio ? '<span class="bg-green-100 text-green-organic px-3 py-1 rounded-full text-xs font-bold">BIO</span>' : ''}
+                        </div>
+                        
+                        <!-- Description -->
+                        <p class="text-gray-600 text-sm mb-4 line-clamp-2">${plat.description}</p>
+                        
+                        <!-- Note -->
+                        <div class="flex items-center mb-4">
+                            <div class="flex text-yellow-400">
+                                ${Array(5).fill(0).map((_, i) => 
+                                    `<i class="fas fa-star ${i < Math.floor(plat.note) ? '' : 'text-gray-300'}"></i>`
+                                ).join('')}
+                            </div>
+                            <span class="ml-2 text-sm text-gray-600">${plat.note} (${plat.avis} avis)</span>
+                        </div>
+                        
+                        <!-- Prix et Bouton -->
+                        <div class="flex items-center justify-between">
+                            <span class="text-3xl font-bold text-green-organic">${plat.prix.toFixed(2)} €</span>
+                            <button onclick="addToCart(${plat.id})" class="bg-orange-vibrant text-white px-6 py-3 rounded-full font-semibold hover:bg-orange-600 transition-colors shadow-md hover:shadow-lg">
+                                <i class="fas fa-cart-plus mr-2"></i>Ajouter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Filtrer les plats
+        function filterPlats(categorie) {
+            if (categorie === 'tous') {
+                displayPlats(platsData);
+            } else if (categorie === 'vegetarien') {
+                displayPlats(platsData.filter(p => p.vegetarien));
+            } else {
+                displayPlats(platsData.filter(p => p.categorie === categorie));
+            }
+        }
+
+        // Recherche
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            const filtered = platsData.filter(p => 
+                p.nom.toLowerCase().includes(query) ||
+                p.cuisinier.toLowerCase().includes(query) ||
+                p.description.toLowerCase().includes(query) ||
+                p.categorie.toLowerCase().includes(query)
+            );
+            displayPlats(filtered);
+        });
+
+        // Gestion des filtres
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                filterPlats(btn.dataset.filter);
+            });
+        });
+
+        // Ajouter au panier
+        function addToCart(platId) {
+            const plat = platsData.find(p => p.id === platId);
+            const existingItem = cart.find(item => item.id === platId);
+            
+            if (existingItem) {
+                existingItem.quantite++;
+            } else {
+                cart.push({ ...plat, quantite: 1 });
+            }
+            
+            updateCart();
+            showNotification(`${plat.nom} ajouté au panier !`);
+        }
+
+        // Mettre à jour le panier
+        function updateCart() {
+            const cartCount = cart.reduce((sum, item) => sum + item.quantite, 0);
+            const cartTotal = cart.reduce((sum, item) => sum + (item.prix * item.quantite), 0);
+            
+            document.getElementById('cart-count').textContent = cartCount;
+            document.getElementById('cart-count-mobile').textContent = cartCount;
+            document.getElementById('cart-total').textContent = cartTotal.toFixed(2) + ' €';
+            
+            if (cartCount > 0) {
+                document.getElementById('cart-count').classList.remove('hidden');
+            } else {
+                document.getElementById('cart-count').classList.add('hidden');
+            }
+            
+            // Afficher les items
+            const cartItemsContainer = document.getElementById('cart-items');
+            const emptyCart = document.getElementById('empty-cart');
+            const checkoutBtn = document.getElementById('checkout-btn');
+            
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '';
+                emptyCart.classList.remove('hidden');
+                checkoutBtn.disabled = true;
+            } else {
+                emptyCart.classList.add('hidden');
+                checkoutBtn.disabled = false;
+                
+                cartItemsContainer.innerHTML = cart.map(item => `
+                    <div class="flex items-center gap-4 bg-gray-50 rounded-xl p-4">
+                        <div class="text-4xl">${item.image}</div>
+                        <div class="flex-1">
+                            <h4 class="font-bold">${item.nom}</h4>
+                            <p class="text-sm text-gray-500">${item.cuisinier}</p>
+                            <p class="text-green-organic font-bold">${item.prix.toFixed(2)} €</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="updateQuantity(${item.id}, -1)" class="w-8 h-8 bg-gray-200 rounded-full hover:bg-gray-300">
+                                <i class="fas fa-minus text-xs"></i>
+                            </button>
+                            <span class="w-8 text-center font-bold">${item.quantite}</span>
+                            <button onclick="updateQuantity(${item.id}, 1)" class="w-8 h-8 bg-green-organic text-white rounded-full hover:bg-green-600">
+                                <i class="fas fa-plus text-xs"></i>
+                            </button>
+                        </div>
+                        <button onclick="removeFromCart(${item.id})" class="text-red-500 hover:text-red-700">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Modifier quantité
+        function updateQuantity(platId, change) {
+            const item = cart.find(i => i.id === platId);
+            if (item) {
+                item.quantite += change;
+                if (item.quantite <= 0) {
+                    removeFromCart(platId);
+                } else {
+                    updateCart();
+                }
+            }
+        }
+
+        // Retirer du panier
+        function removeFromCart(platId) {
+            cart = cart.filter(item => item.id !== platId);
+            updateCart();
+        }
+
+        // Ouvrir/Fermer panier
+        document.querySelectorAll('a[href="#panier"]').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                document.getElementById('cart-modal').classList.remove('hidden');
+            });
+        });
+
+        document.getElementById('close-cart').addEventListener('click', () => {
+            document.getElementById('cart-modal').classList.add('hidden');
+        });
+
+        // Passer commande
+        document.getElementById('checkout-btn').addEventListener('click', () => {
+            alert('Fonctionnalité de paiement à venir ! 💳\n\nVotre commande :\n' + 
+                  cart.map(item => `${item.quantite}x ${item.nom}`).join('\n') + 
+                  `\n\nTotal: ${cart.reduce((sum, item) => sum + (item.prix * item.quantite), 0).toFixed(2)} €`);
+        });
+
+        // Notification
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed bottom-4 right-4 bg-green-organic text-white px-6 py-4 rounded-lg shadow-lg z-50 animate-bounce';
+            notification.innerHTML = `<i class="fas fa-check-circle mr-2"></i>${message}`;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Menu mobile
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            const icon = mobileMenuBtn.querySelector('i');
+            icon.classList.toggle('fa-bars');
+            icon.classList.toggle('fa-times');
+        });
+
+        // Initialisation
+        displayPlats(platsData);
+        updateCart();
+    </script>
+</body>
+</html>
